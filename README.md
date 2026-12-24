@@ -1,111 +1,152 @@
 <div align="center">
 
-# ◈ PRO MODELO
+<img src="https://img.shields.io/badge/PRO-MODELO-9B72CF?style=for-the-badge&labelColor=09090B" />
 
-### CREATE. MODEL. IMAGINE.
+# PRO MODELO
 
-**A mobile-first 3D modeling studio powered by Rust.**
+### THE NEXT DIMENSION OF MOBILE 3D CREATION.
 
-Build your ideas into 3D models — wherever creativity takes you.
+A modern 3D modeling application built with **Rust**.
 
-<br>
-
-![Platform](https://img.shields.io/badge/Platform-Android%20%7C%20iOS-blue?style=for-the-badge)
-![Language](https://img.shields.io/badge/Language-Rust-orange?style=for-the-badge&logo=rust)
-![Status](https://img.shields.io/badge/Status-Development-purple?style=for-the-badge)
+Create. Import. Export. Imagine.
 
 <br>
 
-[**Download**](../../releases) · [**Source Code**](../../) · [**Report an Issue**](../../issues)
+[ DOWNLOAD ](../../releases) · [ SOURCE CODE ](../../) · [ REPORT A BUG ](../../issues)
+
+<br>
+
+![Rust](https://img.shields.io/badge/BUILT_WITH-RUST-orange?style=flat-square&logo=rust)
+![Android](https://img.shields.io/badge/ANDROID-SUPPORTED-3DDC84?style=flat-square&logo=android)
+![iOS](https://img.shields.io/badge/iOS-SUPPORTED-white?style=flat-square&logo=apple)
+![Status](https://img.shields.io/badge/PROJECT-ACTIVE-9B72CF?style=flat-square)
 
 </div>
 
 ---
 
-## ✦ About
+## ◈ ABOUT
 
-**Pro Modelo** is a mobile 3D modeling application built with Rust.
+**Pro Modelo** is a mobile-first 3D modeling application designed to make 3D creation more accessible.
 
-Designed to make 3D creation more accessible, Pro Modelo aims to bring a practical modeling experience to mobile devices.
+Powered by Rust and developed with a focus on simplicity, performance, and portability.
 
-From importing existing models to creating and exporting your work, the goal is simple:
-
-> Make 3D creation accessible to everyone.
+Our vision is to bring powerful 3D modeling tools into the hands of creators, wherever they are.
 
 ---
 
-## ⚡ Features
+## ◈ FEATURES
 
-| Feature | Description |
+<table>
+<tr>
+<td width="50%">
+
+### 📱 MOBILE FIRST
+
+A modeling experience designed for mobile devices.
+
+</td>
+<td width="50%">
+
+### 🦀 RUST POWERED
+
+Built using the Rust programming language.
+
+</td>
+</tr>
+<tr>
+<td width="50%">
+
+### 📥 MODEL IMPORT
+
+Bring supported 3D formats into your workspace.
+
+</td>
+<td width="50%">
+
+### 📤 MODEL EXPORT
+
+Export your creations in supported formats.
+
+</td>
+</tr>
+<tr>
+<td width="50%">
+
+### 🎨 CREATIVE TOOLS
+
+A workflow focused on accessible 3D creation.
+
+</td>
+<td width="50%">
+
+### 🌐 CROSS PLATFORM
+
+Android and iOS project support.
+
+</td>
+</tr>
+</table>
+
+---
+
+## ◈ TECHNOLOGY
+
+| Technology | Purpose |
 |:--|:--|
-| 📱 Mobile-first | Designed with mobile devices in mind |
-| 🦀 Rust-powered | Built using the Rust programming language |
-| 📥 Import | Bring supported 3D models into your workflow |
-| 📤 Export | Export models in supported formats |
-| 🎨 Creative workflow | A simple approach to 3D modeling |
-| 🌐 Cross-platform | Android and iOS project support |
+| Rust | Core development |
+| Android | Mobile platform |
+| iOS | Mobile platform |
+| GitHub Actions | Automated builds |
 
 ---
 
-## 🛠️ Built With
-
-- **Rust** — Core application development
-- **Android** — Mobile platform support
-- **iOS** — Mobile platform support
-- **GitHub Actions** — Automated build workflows
-
----
-
-## 📦 Installation
+## ◈ INSTALLATION
 
 ### Android
 
-1. Open the [Releases page](../../releases).
-2. Find the latest Android APK.
-3. Download and install it on your device.
+1. Visit the [Releases](../../releases) page.
+2. Download the latest APK.
+3. Install Pro Modelo on your device.
 
-### Building from source
+### Build from source
 
-Clone the repository:
-
-\`\`\`bash
+```bash
 git clone https://github.com/wywolywapps/Pro-Modelo.git
 cd Pro-Modelo
-\`\`\`
+```
 
-See the repository's build workflow for platform-specific build instructions.
-
----
-
-## 🚀 Development
-
-Contributions, ideas, and suggestions are welcome.
-
-If you find a problem or have an idea for improvement, open an issue in the repository.
+Refer to the GitHub Actions workflow for build instructions.
 
 ---
 
-## 👨‍💻 Creators
+## ◈ DEVELOPMENT
 
-**Created and developed by:**
+Pro Modelo is an evolving project.
+
+Bug reports, suggestions, and contributions are welcome.
+
+Have an idea? Open an [Issue](../../issues).
+
+---
+
+## ◈ CREDITS
+
+**Created and developed by**
 
 - **@imnotnathan99**
 - **IMO™**
 
 ---
 
-## 📜 License
-
-Please refer to the repository's license information for usage, modification, and distribution terms.
-
----
-
 <div align="center">
 
-### ◈ PRO MODELO
+<img src="https://img.shields.io/badge/PRO_MODELO-CREATE_BEYOND_LIMITS-9B72CF?style=for-the-badge&labelColor=09090B" />
 
-**Create beyond the limits.**
+<br><br>
 
-*Made for creators. Built for possibilities.*
+**NOT JUST A MODELING APP. A CREATIVE SPACE.**
+
+© Pro Modelo — All rights reserved to their respective owners.
 
 </div>
