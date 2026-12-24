@@ -27,9 +27,9 @@ pub fn font(s: f32) -> FontId { FontId::new(s, FontFamily::Proportional) }
 pub fn install(ctx: &Context) {
     let mut f = FontDefinitions::default();
     // Oxanium sits high in its line; bring it level with the icons.
-    let drop = FontTweak { y_offset_factor: 0.075, ..Default::default() };
-    f.font_data.insert("ui".into(), FontData::from_static(include_bytes!("../assets/fonts/Oxanium-Medium.ttf")).tweak(drop).into());
-    f.font_data.insert("uib".into(), FontData::from_static(include_bytes!("../assets/fonts/Oxanium-Bold.ttf")).tweak(drop).into());
+    let drop = FontTweak { y_offset_factor: if cfg!(minecraft) { 0.0 } else { 0.075 }, ..Default::default() };
+    f.font_data.insert("ui".into(), FontData::from_static(include_bytes!(concat!(env!("OUT_DIR"), "/ui.ttf"))).tweak(drop).into());
+    f.font_data.insert("uib".into(), FontData::from_static(include_bytes!(concat!(env!("OUT_DIR"), "/uib.ttf"))).tweak(drop).into());
     egui_phosphor::add_to_fonts(&mut f, egui_phosphor::Variant::Regular);
     f.font_data.insert("fill".into(), egui_phosphor::Variant::Fill.font_data().into());
     f.families.insert(FontFamily::Name("fill".into()), vec!["fill".into()]);
@@ -38,9 +38,11 @@ pub fn install(ctx: &Context) {
     let mut b = vec!["uib".to_string()];
     b.extend(rest);
     f.families.insert(FontFamily::Name("bold".into()), b);
-    f.font_data.insert("mono".into(), FontData::from_static(include_bytes!("../assets/fonts/JetBrainsMono-Medium.ttf")).into());
+    let mono_face: &'static [u8] = if cfg!(minecraft) { include_bytes!(concat!(env!("OUT_DIR"), "/ui.ttf")) } else { include_bytes!("../assets/fonts/JetBrainsMono-Medium.ttf") };
+    f.font_data.insert("mono".into(), FontData::from_static(mono_face).into());
     f.families.get_mut(&FontFamily::Monospace).unwrap().insert(0, "mono".into());
-    f.font_data.insert("wide".into(), FontData::from_static(include_bytes!("../assets/fonts/Michroma-Regular.ttf")).into());
+    let wide_face: &'static [u8] = if cfg!(minecraft) { include_bytes!(concat!(env!("OUT_DIR"), "/uib.ttf")) } else { include_bytes!("../assets/fonts/Michroma-Regular.ttf") };
+    f.font_data.insert("wide".into(), FontData::from_static(wide_face).into());
     let mut w = vec!["wide".to_string()];
     w.extend(f.families[&FontFamily::Proportional].clone());
     f.families.insert(FontFamily::Name("wide".into()), w);
