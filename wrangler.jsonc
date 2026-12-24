@@ -1,0 +1,14 @@
+{
+  // The MCP server in the mcp folder. It sits up here so Cloudflare finds it, bindings and all, when it builds this repository.
+  "$schema": "mcp/node_modules/wrangler/config-schema.json",
+  "name": "real-mcp",
+  "main": "mcp/src/index.ts",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  // The website. Anything that isn't a file in there goes to the Worker.
+  "assets": { "directory": "site" },
+  "durable_objects": { "bindings": [{ "name": "ROOMS", "class_name": "Room" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Room"] }],
+  // Request logs would record the private link, so they stay off.
+  "observability": { "enabled": false }
+}

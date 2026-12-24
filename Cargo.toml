@@ -1,0 +1,64 @@
+[package]
+name = "real"
+version = "1.0.9"
+edition = "2021"
+description = "Real - a modern 3D building and modeling app"
+
+[dependencies]
+egui = { version = "0.31", default-features = false, features = ["default_fonts"] }
+egui_glow = "0.31"
+egui-phosphor = { version = "0.9", features = ["fill"] }
+glam = { version = "0.29", features = ["serde"] }
+serde = { version = "1", features = ["derive", "rc"] }
+serde_json = "1"
+smallvec = { version = "1", features = ["serde", "union"] }
+flate2 = "1"
+image = { version = "0.25", default-features = false, features = ["png", "jpeg", "webp", "bmp", "tga"] }
+gltf = { version = "1.4", features = ["extras", "names", "KHR_texture_transform", "KHR_materials_unlit", "KHR_materials_emissive_strength", "KHR_materials_transmission", "KHR_materials_specular", "KHR_materials_ior", "KHR_materials_volume", "KHR_materials_pbrSpecularGlossiness"] }
+ufbx = "0.8"
+rbx_binary = "1"
+rbx_xml = "1"
+rbx_dom_weak = "3"
+rbx_types = "2"
+tungstenite = { version = "0.26", features = ["rustls-tls-webpki-roots"] }
+rustls = { version = "0.23", default-features = false, features = ["ring", "std", "tls12"] }
+getrandom = "0.3"
+openh264 = "0.9.10"
+rhai = { version = "1", default-features = false, features = ["std", "sync", "no_module", "no_custom_syntax", "no_time"] }
+# Python for AI scripts, without files, network or its large standard library.
+rustpython-vm = { version = "0.6", default-features = false, features = ["compiler", "gc"] }
+# Newer ones changed in ways rustpython 0.6 doesn't build with.
+rustpython-ruff_python_ast = "=0.16.5"
+rustpython-ruff_python_parser = "=0.16.5"
+rustpython-ruff_python_trivia = "=0.16.5"
+rustpython-ruff_source_file = "=0.16.5"
+rustpython-ruff_text_size = "=0.16.5"
+ttf-parser = "0.25"
+earcutr = "0.4"
+base64 = "0.22"
+symphonia = { version = "0.5", default-features = false, features = ["aac", "isomp4", "mp3", "wav", "pcm", "flac", "ogg", "vorbis"] }
+ureq = { version = "2", default-features = false, features = ["tls"] }
+rodio = { version = "0.20", default-features = false }
+
+[target.'cfg(not(any(target_os = "android", target_os = "ios")))'.dependencies]
+eframe = { version = "0.31", default-features = false, features = ["glow", "x11", "wayland", "default_fonts"] }
+rfd = "0.15"
+dirs = "6"
+
+[target.'cfg(target_os = "android")'.dependencies]
+jni = "0.21"
+ndk-context = "0.1"
+
+[profile.dev]
+opt-level = 1
+debug = 0
+[profile.dev.package."*"]
+opt-level = 2
+[profile.release]
+opt-level = 3
+debug = 0
+strip = true
+
+# Version 0.6.0 doesn't build for iOS and Windows as we use it. See vendor/rustpython-host_env/NOTE.md.
+[patch.crates-io]
+rustpython-host_env = { path = "vendor/rustpython-host_env" }

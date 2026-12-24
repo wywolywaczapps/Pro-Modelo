@@ -1,0 +1,157 @@
+name: Build
+on:
+  push:
+    branches: [main]
+    paths: ["src/**", "assets/**", "android/**", "ios/**", "Cargo.*", ".github/workflows/build.yml"]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: build
+  cancel-in-progress: false
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - run: rustup update stable --no-self-update && rustup target add aarch64-linux-android x86_64-linux-android
+      - uses: actions/cache@v4
+        with: { path: "~/.cargo/registry\ntarget/*/release", key: "${{ runner.os }}-${{ github.job }}-${{ hashFiles('Cargo.lock') }}" }
+      - name: Build
+        # Android only installs an update over the app if both were signed with the same key, so it is kept as a secret.
+        env: { KEYSTORE_B64: "${{ secrets.KEYSTORE_B64 }}" }
+        run: |
+          if [ -n "$KEYSTORE_B64" ]; then mkdir -p target/apk && echo "$KEYSTORE_B64" | base64 -di > target/apk/debug.keystore; else echo "::warning::No KEYSTORE_B64 secret, so this APK can't update an earlier one."; fi
+          sdkmanager=$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager
+          ls "$ANDROID_HOME/platforms/android-35" "$ANDROID_HOME/build-tools/35.0.0" >/dev/null 2>&1 || (yes || true) | $sdkmanager "platforms;android-35" "build-tools;35.0.0" >/dev/null
+          export ANDROID_JAR=$ANDROID_HOME/platforms/android-35/android.jar BUILD_TOOLS=$ANDROID_HOME/build-tools/35.0.0 NDK=${ANDROID_NDK_LATEST_HOME:-$ANDROID_NDK_HOME}
+          ABIS=arm64-v8a android/build.sh && cp target/real.apk target/phone.apk
+          ABIS=x86_64 android/build.sh
+          mkdir -p target/out && cp target/phone.apk target/out/Real.apk
+      - uses: actions/upload-artifact@v4
+        with: { name: Real-Android, path: target/out/Real.apk }
+      - name: Try it on an emulator
+        env: { ANDROID_AVD_HOME: /home/runner/avd }
+        run: |
+          mkdir -p target/try "$ANDROID_AVD_HOME"
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+          (yes || true) | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager "emulator" "platform-tools" "system-images;android-34;google_apis;x86_64" >/dev/null
+          echo no | $ANDROID_HOME/cmdline-tools/latest/bin/avdmanager create avd -n t -k "system-images;android-34;google_apis;x86_64" -d pixel_6
+          $ANDROID_HOME/emulator/emulator -avd t -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect -memory 3072 >target/try/emulator.txt 2>&1 &
+          emu=$!
+          export PATH=$ANDROID_HOME/platform-tools:$PATH
+          for i in $(seq 90); do
+            kill -0 $emu 2>/dev/null || { cat target/try/emulator.txt; exit 1; }
+            [ "$(timeout 5 adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = 1 ] && break
+            sleep 3
+          done
+          [ "$i" -lt 90 ] || { tail -40 target/try/emulator.txt; exit 1; }
+          sleep 8
+          ok=0; android/try.sh || ok=1
+          # Small copies in the log, for reading without a download.
+          sudo apt-get install -yq imagemagick >/dev/null 2>&1 || true
+          montage target/try/*.png -tile 5x -resize 300x -geometry +4+4 -background '#444' -quality 60 target/try/all.jpg && { echo PICTURE; base64 -w 200 target/try/all.jpg; echo END; }
+          exit $ok
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: try-android, path: target/try }
+  ios:
+    # The Apple silicon Macs often have a queue longer than GitHub will wait.
+    runs-on: macos-15-intel
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - run: rustup update stable --no-self-update && rustup target add aarch64-apple-ios x86_64-apple-ios
+      - uses: actions/cache@v4
+        with: { path: "~/.cargo/registry\ntarget/*/release", key: "${{ runner.os }}-${{ runner.arch }}-${{ github.job }}-${{ hashFiles('Cargo.lock') }}" }
+      - run: ios/build.sh
+      - run: mkdir -p target/out && cp target/real.ipa target/out/Real.ipa
+      - uses: actions/upload-artifact@v4
+        with: { name: Real-iOS, path: target/out/Real.ipa }
+  ios-try:
+    # The Apple silicon Macs often have a queue longer than GitHub will wait.
+    runs-on: macos-15-intel
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - run: rustup update stable --no-self-update && rustup target add aarch64-apple-ios x86_64-apple-ios
+      - uses: actions/cache@v4
+        with: { path: "~/.cargo/registry\ntarget/*/release", key: "${{ runner.os }}-${{ runner.arch }}-${{ github.job }}-${{ hashFiles('Cargo.lock') }}" }
+      - run: ios/build.sh sim
+      - name: Try it on a simulator
+        run: |
+          mkdir -p target/try
+          id=$(xcrun simctl list devices available -j | python3 -c "import json,sys; print(next(d['udid'] for l in json.load(sys.stdin)['devices'].values() for d in l if d['name'].startswith('iPhone')))")
+          xcrun simctl boot "$id"; xcrun simctl bootstatus "$id" -b
+          xcrun simctl install "$id" target/sim/Real.app
+          # An AI this Real already trusts, for the background test.
+          set="$(xcrun simctl get_app_container "$id" app.real.studio data)/Library/Application Support/real"
+          mkdir -p "$set"; mcp/try.sh settings target/ai.json; cp target/ai.json "$set/settings.json"
+          xcrun simctl launch --stdout="$PWD/target/try/out.txt" --stderr="$PWD/target/try/err.txt" "$id" app.real.studio
+          pic() { xcrun simctl io "$id" screenshot "target/try/$1.png"; sips -Z 900 -s format jpeg -s formatOptions 60 "target/try/$1.png" --out "target/try/$1.jpg" >/dev/null; echo "PICTURE $1"; base64 -b 200 -i "target/try/$1.jpg"; echo END; }
+          say() { xcrun simctl spawn "$id" notifyutil -p "app.real.try.$1"; sleep "$2"; }
+          sleep 15; pic 1-menu
+          say tap 10; pic 2-editor
+          # Leave for another app and come back.
+          xcrun simctl launch "$id" com.apple.Preferences; sleep 8; pic 3-away
+          xcrun simctl launch "$id" app.real.studio; sleep 8; pic 4-back
+          # Open the file picker that exporting uses, and close it.
+          say export 10; pic 5-export
+          say close 8; pic 6-closed
+          # Leave again, and have the AI build meanwhile.
+          xcrun simctl launch "$id" com.apple.Preferences; sleep 5
+          ok=0; mcp/try.sh build target/ai.json target/try || ok=1
+          xcrun simctl launch "$id" app.real.studio; sleep 8; pic 7-built
+          # Leave, have the system end the app, and open it: the project must be back.
+          xcrun simctl launch "$id" com.apple.Preferences
+          for i in $(seq 40); do [ -f "$set/away.txt" ] && break; sleep 1; done
+          ls "$set"; cat "$set/away.txt" || echo "No note after $i s"; sleep 3; xcrun simctl terminate "$id" app.real.studio; sleep 2
+          xcrun simctl launch "$id" app.real.studio; sleep 15; pic 8-reopened; cat "$set/report.txt" || true
+          grep -q "was closed about" "$set/report.txt" || { echo "No note of being closed"; ok=1; }
+          head -c 6000 target/try/err.txt
+          [ $ok = 0 ] || exit 1
+          # A black screen squeezes down to almost nothing.
+          for n in 2-editor 4-back 6-closed 7-built 8-reopened; do [ "$(stat -f %z "target/try/$n.jpg")" -gt 25000 ] || { echo "$n is black"; exit 1; }; done
+          xcrun simctl spawn "$id" launchctl list | grep app.real.studio
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: try-ios, path: target/try }
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - run: rustup update stable --no-self-update
+      - run: cargo test --release
+      - run: cargo build --release
+      - uses: actions/upload-artifact@v4
+        with: { name: Real-Windows, path: target/release/real.exe }
+  # A new version number in Cargo.toml becomes a release, which the website links to. The iPhone file joins it when it is ready.
+  release:
+    needs: [android, windows]
+    runs-on: ubuntu-latest
+    permissions: { contents: write }
+    env: { GH_TOKEN: "${{ github.token }}", GH_REPO: "${{ github.repository }}" }
+    outputs: { tag: "${{ steps.v.outputs.tag }}" }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with: { pattern: Real-*, path: out, merge-multiple: true }
+      - id: v
+        run: |
+          v=$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -1); echo "tag=v$v" >> "$GITHUB_OUTPUT"
+          if gh release view "v$v" >/dev/null 2>&1; then echo "Version $v is already out."; exit 0; fi
+          mv out/real.exe out/Real.exe; ls -la out
+          gh release create "v$v" out/Real.apk out/Real.exe --target "$GITHUB_SHA" --title "Real $v" --notes "Downloads for Android, iPhone and iPad, and Windows. See https://real-mcp.dev for how to install each one."
+  release-ios:
+    needs: [release, ios]
+    runs-on: ubuntu-latest
+    permissions: { contents: write }
+    env: { GH_TOKEN: "${{ github.token }}", GH_REPO: "${{ github.repository }}", TAG: "${{ needs.release.outputs.tag }}" }
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { name: Real-iOS, path: out }
+      - run: |
+          if gh release view "$TAG" --json assets --jq '.assets[].name' | grep -qx Real.ipa; then echo "$TAG already has it."; else gh release upload "$TAG" out/Real.ipa; fi

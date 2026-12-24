@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Real - 3D modeling for Android, iPhone and Windows</title>
+<meta name="description" content="Model, sculpt, animate and make visual effects in 3D on your phone or PC. Export to Roblox, GLB, FBX and more.">
+<meta name="theme-color" content="#000000">
+<meta property="og:title" content="Real">
+<meta property="og:description" content="Model, sculpt, animate and make visual effects in 3D on your phone or PC.">
+<meta property="og:image" content="https://real-mcp.dev/img/share.jpg">
+<link rel="icon" href="img/icon.png"><link rel="apple-touch-icon" href="img/icon.png">
+<style>
+@font-face{font-family:Ox;src:url(fonts/Oxanium-Medium.ttf);font-weight:400;font-display:swap}
+@font-face{font-family:Ox;src:url(fonts/Oxanium-Bold.ttf);font-weight:700;font-display:swap}
+@font-face{font-family:Wide;src:url(fonts/Michroma-Regular.ttf);font-display:swap}
+:root{color-scheme:dark;--dim:#a0a0a6;--line:#26262a;--up:#0d0d0f}
+*{box-sizing:border-box;min-width:0;margin:0}
+html{scroll-behavior:smooth}
+body{background:#000;color:#fff;font:17px/1.55 Ox,system-ui,sans-serif}
+a{color:inherit;text-underline-offset:4px}
+a:focus-visible{outline:2px solid #fff;outline-offset:3px}
+img{display:block;max-width:100%;height:auto}
+header,main,footer{max-width:1160px;margin:auto;padding-inline:max(20px,env(safe-area-inset-left))}
+header{display:flex;align-items:center;gap:24px;padding-block:16px}
+header img{width:44px;margin-right:auto}
+header a,footer a{color:var(--dim);text-decoration:none;padding-block:10px}
+header a:hover,footer a:hover{color:#fff}
+h1{font:400 clamp(44px,9vw,84px)/1.1 Wide,sans-serif}
+h2{font-size:clamp(26px,4vw,34px);line-height:1.15}
+h3{font-size:20px}
+p{color:var(--dim);max-width:60ch}
+section{padding-block:clamp(44px,7vw,84px)}
+.top{padding-block:clamp(28px,5vw,56px) 0}
+.top p{font-size:19px;margin-block:14px 28px}
+.shot{border:1px solid var(--line);border-radius:8px}
+.get{display:grid;grid-template-columns:repeat(3,1fr);border:1px solid var(--line);border-radius:8px;margin-top:26px}
+.get>div{padding:24px;display:flex;flex-direction:column}
+.get>div+div{border-left:1px solid var(--line)}
+.get p{font-size:15.5px}
+.get p:last-child{margin-top:16px}
+.btn{display:block;background:#fff;color:#000;font-weight:700;text-align:center;text-decoration:none;padding:12px 16px;border-radius:6px;margin-top:18px}
+.btn:hover{background:#d8d8dc}
+.row{display:grid;grid-template-columns:5fr 7fr;gap:clamp(28px,5vw,64px);align-items:center}
+.row.phone{grid-template-columns:7fr 4fr}
+.row.two{align-items:start}
+.row h2{margin-bottom:14px}
+.row p+p,.row ol,.row ol+p{margin-top:14px}
+.row.phone .shot{max-width:300px;width:100%;margin:auto}
+ol{padding-left:1.3em;color:var(--dim)}ol b{color:#fff}li+li{margin-top:8px}
+dl{display:grid;grid-template-columns:auto 1fr;gap:10px 28px;margin-top:22px;border-top:1px solid var(--line);padding-top:22px}
+dd{color:var(--dim);margin:0}
+footer{display:flex;flex-wrap:wrap;gap:8px 24px;border-top:1px solid var(--line);padding-block:20px 32px;color:var(--dim)}
+footer span{margin-right:auto;padding-block:10px}
+@media(max-width:760px){
+ .get,.row,.row.phone{grid-template-columns:1fr}
+ .get>div+div{border-left:0;border-top:1px solid var(--line)}
+ header{gap:18px}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+</style>
+<header>
+ <img src="img/logo.png" width="192" height="192" alt="Real">
+ <a href="#download">Download</a><a href="#ai">Connect an AI</a><a href="https://github.com/nexusrubi/Real">GitHub</a>
+</header>
+<main>
+<section class="top">
+ <h1>Real</h1>
+ <p>Model, sculpt, animate and make visual effects in 3D, on your phone or PC.</p>
+ <img class="shot" src="img/editor.webp" width="1440" height="900" alt="A sword being modeled in Real">
+</section>
+
+<section id="download">
+ <h2>Download</h2>
+ <p>Version <span class="v">1.0.0</span></p>
+ <div class="get">
+  <div><h3>Android</h3><p>Android 8 or newer</p>
+   <a class="btn" href="https://github.com/nexusrubi/Real/releases/latest/download/Real.apk">Download APK</a>
+   <p>Open the file, then allow installs from your browser if Android asks.</p></div>
+  <div><h3>iPhone and iPad</h3><p>iOS 14 or newer<span id="old"></span></p>
+   <a class="btn" id="ipa" href="https://github.com/nexusrubi/Real/releases/download/v1.0.0/Real.ipa">Download IPA</a>
+   <p>It isn't signed by Apple, so install it with a sideloading app such as AltStore or Sideloadly.</p></div>
+  <div><h3>Windows</h3><p>64-bit, with OpenGL 3.3</p>
+   <a class="btn" href="https://github.com/nexusrubi/Real/releases/latest/download/Real.exe">Download EXE</a>
+   <p>There is nothing to install. If Windows warns that it doesn't know the app, choose More info, then Run anyway.</p></div>
+ </div>
+</section>
+
+<section class="row two">
+ <div><h2>Modeling and sculpting</h2>
+  <p>Extrude, bevel, cut and bridge meshes, stack modifiers, or switch to Sculpt and shape them like clay. Add ready-made textures such as brick, wood, stone and fur.</p>
+  <dl><dt>Import</dt><dd>GLB, GLTF, FBX, OBJ, STL, RBXM, RBXMX</dd><dt>Export</dt><dd>GLB, FBX, OBJ, STL, RBXM, RBXMX</dd></dl></div>
+ <div><h2>VFX studio</h2>
+  <p>Start from fire, smoke, explosions, magic, rain and more, then tune every layer while it plays. Effects export to Roblox as particle emitters.</p>
+  <img class="shot" style="margin-top:22px" loading="lazy" src="img/vfx.webp" width="1440" height="900" alt="A fire effect and its layers in the VFX studio"></div>
+</section>
+
+<section class="row two">
+ <div><h2>Animator</h2>
+  <p>Move a part and it adds a keyframe. Attach parts to each other, set their joints, pick easings and drag keys along the timeline. Animations export to GLB.</p>
+  <img class="shot" style="margin-top:22px" loading="lazy" src="img/animate.webp" width="1440" height="900" alt="A walking character and its keyframes on the timeline"></div>
+ <div><h2>Lighting</h2>
+  <p>Set the time of day, or go dark and place lamps and spotlights. The sun casts shadows on the baseplate as you build.</p>
+  <img class="shot" style="margin-top:22px" loading="lazy" src="img/night.webp" width="1440" height="900" alt="The character at night under a lamp and a spotlight"></div>
+</section>
+
+<section id="ai" class="row phone">
+ <div><h2>Connect an AI</h2>
+  <p>ChatGPT, Claude, Gemini and other AIs that support custom MCP connectors can build in your open project.</p>
+  <ol><li>In Real, tap <b>Connect AI</b>, then <b>Copy link</b>.</li>
+   <li>Add the link to your AI as a custom connector.</li>
+   <li>Tap <b>Approve</b> when Real asks. Nothing happens before you do.</li></ol>
+  <p>It can sculpt animals with fur, build from scripts, animate, make textures, effects and realistic sounds, record videos and work from reference pictures and videos. On a phone it keeps building while you're in another app.</p>
+  <p>Your link is private, so don't share it. <a href="https://github.com/nexusrubi/Real/blob/main/mcp/README.md">See the steps for each AI</a></p></div>
+ <img class="shot" loading="lazy" src="img/approve.webp" width="390" height="844" alt="Real asking whether ChatGPT may connect, with Approve and Cancel buttons">
+</section>
+</main>
+<footer><span>Real <span class="v" style="margin:0">1.0.0</span></span><a href="https://github.com/nexusrubi/Real/releases">All versions</a><a href="https://github.com/nexusrubi/Real">Source code</a></footer>
+<script>
+// The buttons always get the newest release, so show its number too. The iPhone file can come out later than the rest.
+fetch("https://api.github.com/repos/nexusrubi/Real/releases?per_page=20").then((r) => r.ok ? r.json() : []).then((l) => {
+ l = l.filter((r) => !r.draft && !r.prerelease && /^v[\d.]+$/.test(r.tag_name));
+ if (!l.length) return;
+ const n = l[0].tag_name.slice(1), p = l.find((r) => r.assets.some((a) => a.name === "Real.ipa"));
+ for (const e of document.querySelectorAll(".v")) e.textContent = n;
+ if (!p) return;
+ document.getElementById("ipa").href = `https://github.com/nexusrubi/Real/releases/download/${p.tag_name}/Real.ipa`;
+ if (p !== l[0]) document.getElementById("old").textContent = `. This is ${p.tag_name.slice(1)}, and ${n} is coming soon.`;
+}).catch(() => {});
+</script>
+</html>
